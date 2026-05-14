@@ -60,12 +60,11 @@ Perfect for:
   - Position coordinates
 - **Left panel rectangle list** for quick navigation
 
-### 📥 Export
-- **Export to PNG** with one click
-- **Clean output** with dark background (no grid)
-- **Preserves dimensions** - all rectangles with labels included
-- **Auto-crops** with padding for perfect framing
-- **Timestamped filenames** for easy organization
+### 📁 File Management
+- **Save to JSON** - Download your layout as a JSON file with all rectangles, positions, and dimensions
+- **Load from JSON** - Restore a previously saved layout perfectly
+- **Export to PNG** - Create a shareable image of your design
+- **Import from PNG** - Reconstruct layouts from exported PNG files using intelligent cyan rectangle detection
 
 ## Quick Start
 
@@ -88,8 +87,16 @@ Simply open `area_designer.html` in any modern web browser. No installation or d
 - Click and drag any selected rectangle to move them all together
 
 ### 5. Export Your Design
-- Click **"📥 Export PNG"** button
-- PNG file automatically downloads with your layout
+- Click **"📥 Export PNG"** button to share as image
+- Click **"💾 Save"** to download JSON file for later editing
+
+### 6. Load a Previous Design
+- Click **"📂 Open"** to load a saved `.json` file
+- Your entire layout is restored exactly as it was
+
+### 7. Import from PNG
+- Click **"🖼️ Import Image"** to load a previously exported PNG
+- The app automatically detects rectangles and recreates your layout
 
 ## Usage Guide
 
@@ -112,18 +119,34 @@ Simply open `area_designer.html` in any modern web browser. No installation or d
 - Ctrl/Cmd + Click to select multiple spaces
 - Drag to move them as a group
 
+**Saving Your Work**
+1. After creating your layout, click **"💾 Save"**
+2. A JSON file downloads with your design
+3. Later, click **"📂 Open"** and select the JSON file
+4. Your layout is restored perfectly with all positions and dimensions preserved
+
+**Sharing Your Design**
+1. Create your layout in Cigale
+2. Click **"📥 Export PNG"** to create an image
+3. Share the PNG with others
+4. They can import it with **"🖼️ Import Image"** if they want to continue editing
+
 ### Keyboard & Mouse Shortcuts
 
 | Action | Input |
 |--------|-------|
 | **Select** | Click rectangle |
-| **Multi-Select** | Ctrl/Cmd + Click |
+| **Multi-Select** | Ctrl/Cmd + Click or checkbox |
 | **Move** | Drag rectangle |
 | **Resize (Locked Area)** | Drag bottom-right handle |
 | **Zoom In** | Scroll up or + Button |
 | **Zoom Out** | Scroll down or - Button |
 | **Pan** | Scroll horizontally/vertically |
 | **Delete** | Select + Delete button |
+| **Save Layout** | 💾 Save button |
+| **Load Layout** | 📂 Open button |
+| **Export Image** | 📥 Export PNG button |
+| **Import Image** | 🖼️ Import Image button |
 
 ## Interface Breakdown
 
@@ -145,7 +168,47 @@ Simply open `area_designer.html` in any modern web browser. No installation or d
   - Height (m)
   - Position X/Y (pixels)
 
-## Technical Details
+## File Formats
+
+### JSON Save Format
+When you save your layout, it creates a `.json` file containing:
+
+```json
+{
+  "version": "1.0",
+  "timestamp": "2026-05-14T12:34:56.789Z",
+  "rectangles": [
+    {
+      "id": 1234567890,
+      "x": 50,
+      "y": 50,
+      "width": 312,
+      "height": 337,
+      "area": 10.5
+    }
+  ]
+}
+```
+
+**Preserved data:**
+- `x, y` - Position on canvas
+- `width, height` - Dimensions in pixels
+- `area` - Area in square meters
+- `id` - Unique rectangle identifier
+
+### PNG Export Format
+Exports a clean PNG with:
+- Dark background (#0f1419)
+- All rectangles with cyan borders
+- Dimension overlays (Area · Width × Height)
+- Auto-cropped with 50px padding
+
+### PNG Import
+Intelligently detects:
+- Cyan-colored rectangle borders (#00d9ff)
+- Connected components using flood-fill algorithm
+- Bounds and dimensions of each rectangle
+- Recreates layout maintaining relative positions
 
 ### Built With
 - **HTML5** - Structure
@@ -207,7 +270,6 @@ Area Designer was built with a focus on:
 ## Future Enhancement Ideas
 
 Potential features that could be added:
-- Save/load layouts (JSON format)
 - Undo/redo functionality
 - Snap-to-grid option
 - Room labels/naming
@@ -216,7 +278,10 @@ Potential features that could be added:
 - Measurement units toggle (m/ft)
 - Grid size customization
 - Perimeter calculation
-- Export to more formats
+- Duplicate rectangles
+- Rotate/flip rectangles
+- Cloud sync for layouts
+- Collaboration/sharing features
 
 ## Credits
 
