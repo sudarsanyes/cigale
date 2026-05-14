@@ -87,7 +87,7 @@
 
         .control-group input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 12px 14px;
             background: var(--bg-dark);
             border: 1px solid var(--border);
             color: var(--text-primary);
@@ -95,6 +95,10 @@
             font-family: 'JetBrains Mono', monospace;
             font-size: 12px;
             transition: all 0.2s ease;
+            min-height: 44px;
+            touch-action: manipulation;
+            -webkit-appearance: none;
+            appearance: none;
         }
 
         .control-group input:focus {
@@ -111,7 +115,7 @@
         }
 
         button {
-            padding: 10px 12px;
+            padding: 12px 14px;
             background: var(--bg-dark);
             border: 1px solid var(--border);
             color: var(--text-primary);
@@ -123,6 +127,10 @@
             text-transform: uppercase;
             letter-spacing: 0.5px;
             font-weight: 600;
+            touch-action: manipulation;
+            min-height: 44px;
+            min-width: 44px;
+            -webkit-tap-highlight-color: transparent;
         }
 
         button:hover {
@@ -221,19 +229,20 @@
 
         .resize-handle {
             position: absolute;
-            width: 8px;
-            height: 8px;
+            width: 16px;
+            height: 16px;
             background: var(--accent-primary);
-            border: 1px solid var(--bg-dark);
-            border-radius: 1px;
+            border: 2px solid var(--bg-dark);
+            border-radius: 2px;
             cursor: se-resize;
             display: none;
+            touch-action: none;
         }
 
         .rectangle.selected .resize-handle {
             display: block;
-            bottom: -4px;
-            right: -4px;
+            bottom: -8px;
+            right: -8px;
         }
 
         /* SIDEBAR RIGHT */
@@ -339,7 +348,7 @@
 
             <div style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 16px;">
                 <label style="display: block; margin-bottom: 12px; color: var(--text-secondary); font-size: 11px; text-transform: uppercase; letter-spacing: 1px;">Rectangles</label>
-                <div id="rectangleList" style="font-size: 11px;"></div>
+                <div id="rectangleList" style="font-size: 11px; display: flex; flex-direction: column; gap: 6px;"></div>
             </div>
         </div>
 
@@ -689,23 +698,90 @@
                     return;
                 }
 
-                this.rectangleList.innerHTML = this.rectangles.map((rect, i) => `
-                    <div style="
-                        padding: 8px; 
-                        margin-bottom: 8px; 
-                        background: ${this.selectedRect === rect ? 'rgba(255, 0, 110, 0.1)' : 'rgba(0, 217, 255, 0.05)'};
-                        border: 1px solid ${this.selectedRect === rect ? 'rgba(255, 0, 110, 0.3)' : 'rgba(0, 217, 255, 0.2)'};
-                        border-radius: 4px;
-                        cursor: pointer;
-                        transition: all 0.2s ease;
-                    "
-                    onclick="designer.selectRectangle(designer.rectangles[${i}])"
-                    style="${this.selectedRect === rect ? 'background: rgba(255, 0, 110, 0.1); border-color: rgba(255, 0, 110, 0.3);' : 'background: rgba(0, 217, 255, 0.05); border-color: rgba(0, 217, 255, 0.2);'}"
-                    >
-                        <strong>Rect ${i + 1}</strong><br>
-                        ${((rect.width * rect.height) / 10000).toFixed(2)} m²
-                    </div>
-                `).join('');
+                this.rectangleList.innerHTML = this.rectangles.map((rect, i) => {
+                    const isSelected = this.selectedRect === rect;
+                    const isMultiSelected = this.selectedRects.has(rect);
+                    
+                    return `
+                        <div class="rect-list-item" data-index="${i}" style="
+                            padding: 12px; 
+                            margin: 0;
+                            background: ${isSelected || isMultiSelected ? (isMultiSelected ? 'rgba(131, 56, 236, 0.15)' : 'rgba(255, 0, 110, 0.15)') : 'rgba(0, 217, 255, 0.05)'};
+                            border: 1.5px solid ${isSelected || isMultiSelected ? (isMultiSelected ? 'rgba(131, 56, 236, 0.4)' : 'rgba(255, 0, 110, 0.4)') : 'rgba(0, 217, 255, 0.2)'};
+                            border-radius: 4px;
+                            cursor: pointer;
+                            transition: all 0.15s ease;
+                            user-select: none;
+                            -webkit-user-select: none;
+                            touch-action: manipulation;
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                        ">
+                            <input type="checkbox" class="rect-checkbox" data-index="${i}" ${isMultiSelected ? 'checked' : ''} style="
+                                width: 18px;
+                                height: 18px;
+                                cursor: pointer;
+                                accent-color: var(--accent-tertiary);
+                                flex-shrink: 0;
+                                touch-action: manipulation;
+                            ">
+                            <div style="flex: 1; min-width: 0;">
+                                <strong style="color: ${isSelected || isMultiSelected ? (isMultiSelected ? 'var(--accent-tertiary)' : 'var(--accent-secondary)') : 'var(--accent-primary)'}; display: block;">Rect ${i + 1}</strong>
+                                <span style="color: var(--text-secondary); font-size: 10px;">${((rect.width * rect.height) / 10000).toFixed(2)} m²</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                // Add event listeners for list items and checkboxes
+                this.rectangleList.querySelectorAll('.rect-list-item').forEach((item, index) => {
+                    const checkbox = item.querySelector('.rect-checkbox');
+                    
+                    // Checkbox change handler
+                    checkbox.addEventListener('change', (e) => {
+                        e.stopPropagation();
+                        const rect = this.rectangles[index];
+                        
+                        if (checkbox.checked) {
+                            this.selectedRects.add(rect);
+                            rect.element.classList.add('multi-selected');
+                        } else {
+                            this.selectedRects.delete(rect);
+                            rect.element.classList.remove('multi-selected');
+                        }
+                        this.deleteBtn.disabled = this.selectedRects.size === 0 && !this.selectedRect;
+                        this.updateRectangleList();
+                    });
+                    
+                    // Item click handler (excluding checkbox)
+                    item.addEventListener('click', (e) => {
+                        if (e.target === checkbox) return; // Let checkbox handle its own click
+                        
+                        if (e.ctrlKey || e.metaKey) {
+                            // Multiselect toggle
+                            this.toggleMultiselect(this.rectangles[index]);
+                        } else {
+                            // Single select
+                            this.selectRectangle(this.rectangles[index]);
+                        }
+                    });
+                    
+                    // Touch support for multiselect on mobile
+                    let touchStartTime = 0;
+                    item.addEventListener('touchstart', () => {
+                        touchStartTime = Date.now();
+                    });
+                    
+                    item.addEventListener('touchend', (e) => {
+                        const touchDuration = Date.now() - touchStartTime;
+                        // Long press (> 500ms) for multiselect on mobile
+                        if (touchDuration > 500) {
+                            e.preventDefault();
+                            this.toggleMultiselect(this.rectangles[index]);
+                        }
+                    });
+                });
             }
 
             zoomIn() {
